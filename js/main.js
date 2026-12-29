@@ -20,11 +20,13 @@ const crashReasonEl = document.getElementById("crashReason");
 const startScreen = document.getElementById("startScreen");
 const gameOverScreen = document.getElementById("gameOverScreen");
 const levelCompleteScreen = document.getElementById("levelCompleteScreen");
+const level2StartScreen = document.getElementById("level2StartScreen");
 const completeScoreEl = document.getElementById("completeScore");
 const completeBestEl = document.getElementById("completeBest");
 const startBtn = document.getElementById("startBtn");
 const restartBtn = document.getElementById("restartBtn");
 const nextLevelBtn = document.getElementById("nextLevelBtn");
+const startLevel2Btn = document.getElementById("startLevel2Btn");
 
 const touchLeft = document.getElementById("touchLeft");
 const touchRight = document.getElementById("touchRight");
@@ -112,6 +114,7 @@ function startGame(level = 1) {
   startScreen.classList.remove("active");
   gameOverScreen.classList.remove("active");
   levelCompleteScreen.classList.remove("active");
+  level2StartScreen.classList.remove("active");
   lastTime = performance.now();
   requestAnimationFrame(loop);
 }
@@ -401,7 +404,15 @@ window.addEventListener("resize", () => {
 
 startBtn.addEventListener("click", () => startGame(1));
 restartBtn.addEventListener("click", () => startGame(currentLevel));
-nextLevelBtn.addEventListener("click", () => startGame(currentLevel === 1 ? 2 : 1));
+nextLevelBtn.addEventListener("click", () => {
+  if (currentLevel === 1) {
+    levelCompleteScreen.classList.remove("active");
+    level2StartScreen.classList.add("active");
+  } else {
+    startGame(1);
+  }
+});
+startLevel2Btn.addEventListener("click", () => startGame(2));
 
 // Initial render behind start screen
 initGame();
