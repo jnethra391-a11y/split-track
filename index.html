@@ -29,6 +29,11 @@
         <span class="label">BEST</span>
         <span id="best-score" class="value">0</span>
       </div>
+      <div class="hud-actions">
+        <button id="pauseBtn" type="button" class="hud-btn" title="Pause">⏸</button>
+        <button id="hudRestartBtn" type="button" class="hud-btn" title="Restart">↻</button>
+        <button id="hudMenuBtn" type="button" class="hud-btn" title="Main Menu">☰</button>
+      </div>
     </header>
 
     <div id="energyBarContainer" class="energy-bar-container" style="display: none;">
@@ -42,16 +47,29 @@
     <main class="canvas-container">
       <canvas id="gameCanvas"></canvas>
 
-      <!-- Start Overlay -->
+      <!-- Main Menu / Start Overlay -->
       <div id="startScreen" class="overlay active">
         <h1>SPLIT TRACK</h1>
-        <p class="subtitle">Level 1 — How to Play</p>
+        <p class="subtitle">Select a Level &amp; Race</p>
         <div class="controls-hint">
           <span><strong>Switch Tracks:</strong> Press <strong>← / →</strong> or <strong>A / D</strong> (or tap ◀ / ▶)</span>
-          <span><strong>Avoid Obstacles:</strong> Switch to the open track to dodge roadblocks &amp; barriers</span>
+          <span><strong>Avoid Obstacles:</strong> Dodge roadblocks &amp; barriers</span>
           <span><strong>Complete the Race:</strong> Survive the <strong>60s</strong> countdown timer!</span>
         </div>
-        <button id="startBtn" type="button" class="btn-primary">START LEVEL 1</button>
+        <div class="menu-buttons">
+          <button id="startBtn" type="button" class="btn-primary">LEVEL 1</button>
+          <button id="selectLevel2Btn" type="button" class="btn-secondary">LEVEL 2</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pauseScreen" class="overlay">
+        <h2>PAUSED</h2>
+        <div class="menu-buttons">
+          <button id="resumeBtn" type="button" class="btn-primary">RESUME</button>
+          <button id="pauseRestartBtn" type="button" class="btn-secondary">RESTART</button>
+          <button id="pauseMenuBtn" type="button" class="btn-secondary">MAIN MENU</button>
+        </div>
       </div>
 
       <!-- Game Over Overlay -->
@@ -60,16 +78,22 @@
         <p id="crashReason" class="subtitle"></p>
         <p class="final-score">Score: <span id="finalScore">0</span></p>
         <p class="final-best">Best: <span id="finalBest">0</span></p>
-        <button id="restartBtn" type="button" class="btn-primary">RACE AGAIN</button>
+        <div class="menu-buttons">
+          <button id="restartBtn" type="button" class="btn-primary">RACE AGAIN</button>
+          <button id="gameOverMenuBtn" type="button" class="btn-secondary">MAIN MENU</button>
+        </div>
       </div>
 
-      <!-- Level 1 Complete Overlay -->
+      <!-- Level Complete Overlay -->
       <div id="levelCompleteScreen" class="overlay">
         <h1>LEVEL 1 COMPLETE!</h1>
         <p class="subtitle">Awesome driving! You mastered the Split Track.</p>
         <p class="final-score">Score: <span id="completeScore">0</span></p>
         <p class="final-best">Best: <span id="completeBest">0</span></p>
-        <button id="nextLevelBtn" type="button" class="btn-primary">NEXT LEVEL</button>
+        <div class="menu-buttons">
+          <button id="nextLevelBtn" type="button" class="btn-primary">NEXT LEVEL</button>
+          <button id="completeMenuBtn" type="button" class="btn-secondary">MAIN MENU</button>
+        </div>
       </div>
 
       <!-- Level 2 Start / Instructions Overlay -->

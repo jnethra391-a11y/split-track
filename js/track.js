@@ -41,9 +41,24 @@ class Track {
     };
   }
 
-  // Merged road: keep both lanes connected as one unified 2-lane road
-  getIslandWidthAt() {
-    return 0;
+  // Smoothly splits into two tracks and periodically merges into one track
+  getIslandWidthAt(screenY) {
+    const worldY = this.distance + (this.height - screenY);
+    const phase = ((worldY % this.cycleLength) + this.cycleLength) % this.cycleLength;
+    const t = phase / this.cycleLength;
+
+    let factor = 0;
+    if (t >= 0.25 && t < 0.40) {
+      const u = (t - 0.25) / 0.15;
+      factor = 0.5 - 0.5 * Math.cos(Math.PI * u);
+    } else if (t >= 0.40 && t < 0.75) {
+      factor = 1;
+    } else if (t >= 0.75 && t < 0.90) {
+      const u = (t - 0.75) / 0.15;
+      factor = 0.5 + 0.5 * Math.cos(Math.PI * u);
+    }
+
+    return this.maxIslandWidth * factor;
   }
 
   update(dt, speed) {

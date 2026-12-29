@@ -15,14 +15,24 @@ const gameOverTitleEl = document.getElementById("gameOverTitle");
 const crashReasonEl = document.getElementById("crashReason");
 
 const startScreen = document.getElementById("startScreen");
+const pauseScreen = document.getElementById("pauseScreen");
 const gameOverScreen = document.getElementById("gameOverScreen");
 const levelCompleteScreen = document.getElementById("levelCompleteScreen");
 const level2StartScreen = document.getElementById("level2StartScreen");
 const completeScoreEl = document.getElementById("completeScore");
 const completeBestEl = document.getElementById("completeBest");
 const startBtn = document.getElementById("startBtn");
+const selectLevel2Btn = document.getElementById("selectLevel2Btn");
+const pauseBtn = document.getElementById("pauseBtn");
+const hudRestartBtn = document.getElementById("hudRestartBtn");
+const hudMenuBtn = document.getElementById("hudMenuBtn");
+const resumeBtn = document.getElementById("resumeBtn");
+const pauseRestartBtn = document.getElementById("pauseRestartBtn");
+const pauseMenuBtn = document.getElementById("pauseMenuBtn");
 const restartBtn = document.getElementById("restartBtn");
+const gameOverMenuBtn = document.getElementById("gameOverMenuBtn");
 const nextLevelBtn = document.getElementById("nextLevelBtn");
+const completeMenuBtn = document.getElementById("completeMenuBtn");
 const startLevel2Btn = document.getElementById("startLevel2Btn");
 
 const touchLeft = document.getElementById("touchLeft");
@@ -115,11 +125,35 @@ function startGame(level = 1) {
   }
   state = "playing";
   startScreen.classList.remove("active");
+  pauseScreen.classList.remove("active");
   gameOverScreen.classList.remove("active");
   levelCompleteScreen.classList.remove("active");
   level2StartScreen.classList.remove("active");
   lastTime = performance.now();
   requestAnimationFrame(loop);
+}
+
+function showMainMenu() {
+  state = "start";
+  initGame();
+  draw();
+  pauseScreen.classList.remove("active");
+  gameOverScreen.classList.remove("active");
+  levelCompleteScreen.classList.remove("active");
+  level2StartScreen.classList.remove("active");
+  startScreen.classList.add("active");
+}
+
+function togglePause() {
+  if (state === "playing") {
+    state = "paused";
+    pauseScreen.classList.add("active");
+  } else if (state === "paused") {
+    state = "playing";
+    pauseScreen.classList.remove("active");
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
 }
 
 function spawnCelebration() {
@@ -464,6 +498,18 @@ window.addEventListener("resize", () => {
 });
 
 startBtn.addEventListener("click", () => startGame(1));
+selectLevel2Btn.addEventListener("click", () => {
+  startScreen.classList.remove("active");
+  level2StartScreen.classList.add("active");
+});
+pauseBtn.addEventListener("click", togglePause);
+resumeBtn.addEventListener("click", togglePause);
+hudRestartBtn.addEventListener("click", () => startGame(currentLevel));
+pauseRestartBtn.addEventListener("click", () => startGame(currentLevel));
+hudMenuBtn.addEventListener("click", showMainMenu);
+pauseMenuBtn.addEventListener("click", showMainMenu);
+gameOverMenuBtn.addEventListener("click", showMainMenu);
+completeMenuBtn.addEventListener("click", showMainMenu);
 restartBtn.addEventListener("click", () => startGame(currentLevel));
 nextLevelBtn.addEventListener("click", () => {
   if (currentLevel === 1) {

@@ -71,6 +71,51 @@ body {
   color: var(--accent);
 }
 
+.hud-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.hud-btn {
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.hud-btn:hover {
+  border-color: var(--accent);
+}
+
+.menu-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.btn-secondary {
+  margin-top: 6px;
+  padding: 12px 22px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-main);
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+}
+
 .energy-bar-container {
   width: 100%;
   display: flex;
