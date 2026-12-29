@@ -56,6 +56,7 @@ let lastTime = 0;
 let activeHint = "";
 let hintTimer = 0;
 let shownHints = new Set();
+let celebrationParticles = [];
 
 function showHint(id, text, duration = 4) {
   if (shownHints.has(id) || hintTimer > 0) return;
@@ -119,8 +120,52 @@ function startGame(level = 1) {
   requestAnimationFrame(loop);
 }
 
+function spawnCelebration() {
+  celebrationParticles = [];
+  const colors = ["#00e5ff", "#38ef7d", "#ffd166", "#ff4d8d", "#a855f7"];
+  for (let i = 0; i < 65; i++) {
+    celebrationParticles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height * 0.5,
+      vx: (Math.random() - 0.5) * 140,
+      vy: 90 + Math.random() * 140,
+      size: 5 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 8,
+    });
+  }
+}
+
+function celebrationLoop(now) {
+  if (state !== "complete") return;
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  draw();
+
+  for (const p of celebrationParticles) {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rot += p.vRot * dt;
+    if (p.y > canvas.height + 20) {
+      p.y = -15;
+      p.x = Math.random() * canvas.width;
+    }
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+    ctx.restore();
+  }
+
+  requestAnimationFrame(celebrationLoop);
+}
+
 function triggerLevelComplete() {
-  state = "gameover";
+  state = "complete";
   const final = Math.floor(score);
   if (final > bestScore) {
     bestScore = final;
@@ -133,6 +178,9 @@ function triggerLevelComplete() {
     titleEl.textContent = "LEVEL 2 COMPLETE!";
     subtitleEl.textContent = "You conquered the Neon Sunset Split Track!";
     nextLevelBtn.textContent = "PLAY AGAIN";
+    spawnCelebration();
+    lastTime = performance.now();
+    requestAnimationFrame(celebrationLoop);
   } else {
     titleEl.textContent = "LEVEL 1 COMPLETE!";
     subtitleEl.textContent = "Awesome driving! You mastered the Split Track.";
