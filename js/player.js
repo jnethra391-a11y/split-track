@@ -5,11 +5,14 @@ export class Player {
     this.baseY = canvasHeight - 95;
     this.x = canvasWidth * 0.28;
     this.y = this.baseY;
+    this.targetTrack = 0; // 0 = left track, 1 = right track
     this.vx = 0;
-    this.vy = 0;
-    this.maxSpeedX = 380;
     this.tilt = 0;
     this.boostTimer = 0;
+  }
+
+  switchTrack(trackIndex) {
+    this.targetTrack = trackIndex === 1 ? 1 : 0;
   }
 
   resize(canvasWidth, canvasHeight) {
@@ -18,34 +21,26 @@ export class Player {
     this.y = this.baseY;
   }
 
-  update(dt, input, trackBounds) {
-    let steer = 0;
-    if (input.left) steer -= 1;
-    if (input.right) steer += 1;
+  update(dt, input, trackBounds, islandWidth = 0) {
+    const totalRoadWidth = trackBounds.right - trackBounds.left;
+    const trackW = (totalRoadWidth - islandWidth) / 2;
+    const leftTrackX = trackBounds.left + trackW / 2;
+    const rightTrackX = trackBounds.center + islandWidth / 2 + trackW / 2;
 
-    const targetVx = steer * this.maxSpeedX;
-    this.vx += (targetVx - this.vx) * Math.min(1, dt * 14);
-    this.x += this.vx * dt;
+    const targetX = this.targetTrack === 0 ? leftTrackX : rightTrackX;
+    const prevX = this.x;
+    this.x += (targetX - this.x) * Math.min(1, dt * 12);
+    this.vx = (this.x - prevX) / Math.max(dt, 0.001);
 
     // Subtle smooth forward/back shift when accelerating or braking
     const targetY = input.up ? this.baseY - 18 : input.down ? this.baseY + 14 : this.baseY;
     this.y += (targetY - this.y) * Math.min(1, dt * 8);
 
-    // Subtle visual tilt when steering
-    this.tilt = (this.vx / this.maxSpeedX) * 0.14;
+    // Smooth visual tilt proportional to lateral speed
+    this.tilt = Math.max(-0.2, Math.min(0.2, this.vx / 1400));
 
     if (this.boostTimer > 0) {
       this.boostTimer = Math.max(0, this.boostTimer - dt);
-    }
-
-    // Clamp to outer road edges
-    const halfW = this.width / 2;
-    if (this.x - halfW < trackBounds.left) {
-      this.x = trackBounds.left + halfW;
-      this.vx = 0;
-    } else if (this.x + halfW > trackBounds.right) {
-      this.x = trackBounds.right - halfW;
-      this.vx = 0;
     }
   }
 
