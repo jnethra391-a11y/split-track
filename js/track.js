@@ -4,7 +4,9 @@ export class Track {
     this.height = canvasHeight;
     this.scrollY = 0;
     this.distance = 0;
+    this.maxIslandWidth = 0;
     this.islandWidth = 0;
+    this.cycleLength = 2200; // Total distance for one merge -> split -> merge cycle
     this.updateDimensions();
   }
 
@@ -15,7 +17,7 @@ export class Track {
   }
 
   updateDimensions() {
-    this.islandWidth = Math.max(26, Math.min(48, this.width * 0.08));
+    this.maxIslandWidth = Math.max(32, Math.min(56, this.width * 0.1));
   }
 
   getBounds() {
@@ -27,26 +29,51 @@ export class Track {
     };
   }
 
+  // Smoothly computes the median width at any screen Y coordinate (0 = top, height = bottom)
+  getIslandWidthAt(screenY) {
+    const worldY = this.distance + (this.height - screenY);
+    const phase = ((worldY % this.cycleLength) + this.cycleLength) % this.cycleLength;
+    const t = phase / this.cycleLength; // 0..1
+
+    // 0.00 - 0.25: merged (0)
+    // 0.25 - 0.40: smooth split (0 -> max)
+    // 0.40 - 0.75: split (max)
+    // 0.75 - 0.90: smooth merge (max -> 0)
+    // 0.90 - 1.00: merged (0)
+    let factor = 0;
+    if (t >= 0.25 && t < 0.40) {
+      const u = (t - 0.25) / 0.15;
+      factor = 0.5 - 0.5 * Math.cos(Math.PI * u);
+    } else if (t >= 0.40 && t < 0.75) {
+      factor = 1;
+    } else if (t >= 0.75 && t < 0.90) {
+      const u = (t - 0.75) / 0.15;
+      factor = 0.5 + 0.5 * Math.cos(Math.PI * u);
+    }
+
+    return this.maxIslandWidth * factor;
+  }
+
   update(dt, speed) {
     this.scrollY = (this.scrollY + speed * dt) % 64;
     this.distance += speed * dt;
+    this.islandWidth = this.getIslandWidthAt(0);
   }
 
   getMedianRect(playerY) {
+    const w = this.getIslandWidthAt(playerY);
+    if (w < 10) return null;
     return {
-      x: this.width / 2 - this.islandWidth / 2,
-      y: playerY - 26,
-      width: this.islandWidth,
-      height: 52,
+      x: this.width / 2 - w / 2,
+      y: playerY - 24,
+      width: w,
+      height: 48,
     };
   }
 
   draw(ctx) {
     const bounds = this.getBounds();
     const totalRoadWidth = bounds.right - bounds.left;
-    const trackWidth = (totalRoadWidth - this.islandWidth) / 2;
-    const leftTrackX = bounds.left;
-    const rightTrackX = bounds.center + this.islandWidth / 2;
 
     // Simple gradient background (night/dusk turf)
     const bgGrad = ctx.createLinearGradient(0, 0, 0, this.height);
@@ -55,49 +82,53 @@ export class Track {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // Subtle scrolling roadside markers in the background
+    // Subtle scrolling roadside markers
     ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
     for (let y = (this.scrollY % 64) - 64; y < this.height; y += 64) {
       ctx.fillRect(8, y + 16, 8, 22);
       ctx.fillRect(this.width - 16, y + 16, 8, 22);
     }
 
-    // Two parallel asphalt tracks
+    // Base continuous asphalt across the entire road so there are never any gaps
     ctx.fillStyle = "#232b36";
-    ctx.fillRect(leftTrackX, 0, trackWidth, this.height);
-    ctx.fillRect(rightTrackX, 0, trackWidth, this.height);
-
-    // Subtle inner shoulder shading
-    ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
-    ctx.fillRect(leftTrackX, 0, 8, this.height);
-    ctx.fillRect(rightTrackX + trackWidth - 8, 0, 8, this.height);
+    ctx.fillRect(bounds.left, 0, totalRoadWidth, this.height);
 
     // Outer road boundaries (alternating red/white racing curbs)
-    this.drawCurb(ctx, leftTrackX - 8, 8);
-    this.drawCurb(ctx, rightTrackX + trackWidth, 8);
+    this.drawCurb(ctx, bounds.left - 8, 8);
+    this.drawCurb(ctx, bounds.right, 8);
 
-    // Center median separating the two parallel tracks
-    const medianX = bounds.center - this.islandWidth / 2;
-    ctx.fillStyle = "#141d26";
-    ctx.fillRect(medianX, 0, this.islandWidth, this.height);
+    // Draw smooth splitting/merging center median and track lane lines slice-by-slice
+    const step = 6;
+    for (let y = 0; y < this.height; y += step) {
+      const w = this.getIslandWidthAt(y);
+      const trackW = (totalRoadWidth - w) / 2;
 
-    // Median inner guardrails
-    this.drawCurb(ctx, medianX - 5, 5, "#ffd166", "#2b3542");
-    this.drawCurb(ctx, medianX + this.islandWidth, 5, "#ffd166", "#2b3542");
+      // Dashed lane lines on left and right tracks
+      const worldY = this.distance + (this.height - y);
+      const dashOn = (Math.floor(worldY / 28) % 2) === 0;
+      if (dashOn) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+        ctx.fillRect(bounds.left + trackW / 2 - 1.5, y, 3, step + 1);
+        ctx.fillRect(bounds.center + w / 2 + trackW / 2 - 1.5, y, 3, step + 1);
+      }
 
-    // Dashed center lane lines on each of the two parallel tracks
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([24, 24]);
-    ctx.lineDashOffset = -this.scrollY;
+      if (w > 1) {
+        const mx = bounds.center - w / 2;
+        // Median turf
+        ctx.fillStyle = "#141d26";
+        ctx.fillRect(mx, y, w, step + 1);
 
-    ctx.beginPath();
-    ctx.moveTo(leftTrackX + trackWidth / 2, 0);
-    ctx.lineTo(leftTrackX + trackWidth / 2, this.height);
-    ctx.moveTo(rightTrackX + trackWidth / 2, 0);
-    ctx.lineTo(rightTrackX + trackWidth / 2, this.height);
-    ctx.stroke();
-    ctx.setLineDash([]);
+        // Median guardrails (yellow/dark alternating)
+        const curbOn = (Math.floor(worldY / 24) % 2) === 0;
+        ctx.fillStyle = curbOn ? "#ffd166" : "#2b3542";
+        ctx.fillRect(mx - 4, y, 4, step + 1);
+        ctx.fillRect(mx + w, y, 4, step + 1);
+      } else if (dashOn) {
+        // Center divider line when merged
+        ctx.fillStyle = "rgba(255, 209, 102, 0.65)";
+        ctx.fillRect(bounds.center - 1.5, y, 3, step + 1);
+      }
+    }
   }
 
   drawCurb(ctx, x, width, colorA = "#e63946", colorB = "#f1faee") {
