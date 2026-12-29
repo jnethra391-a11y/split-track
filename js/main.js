@@ -15,6 +15,7 @@ const gameOverTitleEl = document.getElementById("gameOverTitle");
 const crashReasonEl = document.getElementById("crashReason");
 
 const startScreen = document.getElementById("startScreen");
+const levelSelectScreen = document.getElementById("levelSelectScreen");
 const pauseScreen = document.getElementById("pauseScreen");
 const gameOverScreen = document.getElementById("gameOverScreen");
 const levelCompleteScreen = document.getElementById("levelCompleteScreen");
@@ -22,7 +23,10 @@ const level2StartScreen = document.getElementById("level2StartScreen");
 const completeScoreEl = document.getElementById("completeScore");
 const completeBestEl = document.getElementById("completeBest");
 const startBtn = document.getElementById("startBtn");
+const levelSelectBtn = document.getElementById("levelSelectBtn");
+const selectLevel1Btn = document.getElementById("selectLevel1Btn");
 const selectLevel2Btn = document.getElementById("selectLevel2Btn");
+const levelSelectBackBtn = document.getElementById("levelSelectBackBtn");
 const pauseBtn = document.getElementById("pauseBtn");
 const hudRestartBtn = document.getElementById("hudRestartBtn");
 const hudMenuBtn = document.getElementById("hudMenuBtn");
@@ -137,6 +141,7 @@ function startGame(level = 1) {
   }
   state = "playing";
   startScreen.classList.remove("active");
+  levelSelectScreen.classList.remove("active");
   pauseScreen.classList.remove("active");
   gameOverScreen.classList.remove("active");
   levelCompleteScreen.classList.remove("active");
@@ -149,6 +154,7 @@ function showMainMenu() {
   state = "start";
   initGame();
   draw();
+  levelSelectScreen.classList.remove("active");
   pauseScreen.classList.remove("active");
   gameOverScreen.classList.remove("active");
   levelCompleteScreen.classList.remove("active");
@@ -513,9 +519,18 @@ window.addEventListener("resize", () => {
 });
 
 startBtn.addEventListener("click", () => startGame(1));
-selectLevel2Btn.addEventListener("click", () => {
+levelSelectBtn.addEventListener("click", () => {
   startScreen.classList.remove("active");
+  levelSelectScreen.classList.add("active");
+});
+selectLevel1Btn.addEventListener("click", () => startGame(1));
+selectLevel2Btn.addEventListener("click", () => {
+  levelSelectScreen.classList.remove("active");
   level2StartScreen.classList.add("active");
+});
+levelSelectBackBtn.addEventListener("click", () => {
+  levelSelectScreen.classList.remove("active");
+  startScreen.classList.add("active");
 });
 pauseBtn.addEventListener("click", togglePause);
 resumeBtn.addEventListener("click", togglePause);

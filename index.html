@@ -57,9 +57,20 @@
           <span><strong>Complete the Race:</strong> Survive the <strong>60s</strong> countdown timer!</span>
         </div>
         <div class="menu-buttons">
-          <button id="startBtn" type="button" class="btn-primary">LEVEL 1</button>
-          <button id="selectLevel2Btn" type="button" class="btn-secondary">LEVEL 2</button>
+          <button id="startBtn" type="button" class="btn-primary">START RACE</button>
+          <button id="levelSelectBtn" type="button" class="btn-secondary">LEVEL SELECT</button>
         </div>
+      </div>
+
+      <!-- Level Selection Overlay -->
+      <div id="levelSelectScreen" class="overlay">
+        <h2>SELECT LEVEL</h2>
+        <p class="subtitle">Choose a track to race</p>
+        <div class="menu-buttons">
+          <button id="selectLevel1Btn" type="button" class="btn-primary">LEVEL 1</button>
+          <button id="selectLevel2Btn" type="button" class="btn-secondary">🔒 LEVEL 2</button>
+        </div>
+        <button id="levelSelectBackBtn" type="button" class="btn-secondary">BACK</button>
       </div>
 
       <!-- Pause Overlay -->
