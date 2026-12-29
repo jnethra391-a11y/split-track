@@ -1,18 +1,21 @@
 export class Player {
   constructor(canvasWidth, canvasHeight) {
-    this.width = 36;
-    this.height = 66;
-    this.x = canvasWidth * 0.3;
-    this.y = canvasHeight - 95;
+    this.width = 38;
+    this.height = 68;
+    this.baseY = canvasHeight - 95;
+    this.x = canvasWidth * 0.28;
+    this.y = this.baseY;
     this.vx = 0;
-    this.maxSpeedX = 360;
+    this.vy = 0;
+    this.maxSpeedX = 380;
     this.tilt = 0;
     this.boostTimer = 0;
   }
 
   resize(canvasWidth, canvasHeight) {
+    this.baseY = canvasHeight - 95;
     this.x = Math.max(this.width, Math.min(canvasWidth - this.width, this.x));
-    this.y = canvasHeight - 95;
+    this.y = this.baseY;
   }
 
   update(dt, input, trackBounds) {
@@ -21,8 +24,12 @@ export class Player {
     if (input.right) steer += 1;
 
     const targetVx = steer * this.maxSpeedX;
-    this.vx += (targetVx - this.vx) * Math.min(1, dt * 12);
+    this.vx += (targetVx - this.vx) * Math.min(1, dt * 14);
     this.x += this.vx * dt;
+
+    // Subtle smooth forward/back shift when accelerating or braking
+    const targetY = input.up ? this.baseY - 18 : input.down ? this.baseY + 14 : this.baseY;
+    this.y += (targetY - this.y) * Math.min(1, dt * 8);
 
     // Subtle visual tilt when steering
     this.tilt = (this.vx / this.maxSpeedX) * 0.14;
@@ -84,14 +91,17 @@ export class Player {
     ctx.fillRect(-this.width / 2 - 3, this.height / 2 - 23, 4, 13);
     ctx.fillRect(this.width / 2 - 1, this.height / 2 - 23, 4, 13);
 
-    // Car body
+    // Car body with high-contrast outline for clear visibility on both tracks
     const bodyGrad = ctx.createLinearGradient(0, -this.height / 2, 0, this.height / 2);
-    bodyGrad.addColorStop(0, "#00f0ff");
+    bodyGrad.addColorStop(0, "#00f5ff");
     bodyGrad.addColorStop(1, "#0096c7");
     ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(-this.width / 2, -this.height / 2, this.width, this.height, 9);
     ctx.fill();
+    ctx.stroke();
 
     // Racing stripe
     ctx.fillStyle = "#ffffff";

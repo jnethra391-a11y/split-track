@@ -52,6 +52,9 @@ function initGame() {
   resizeCanvas();
   track = new Track(canvas.width, canvas.height);
   player = new Player(canvas.width, canvas.height);
+  const bounds = track.getBounds();
+  const trackWidth = (bounds.right - bounds.left - track.islandWidth) / 2;
+  player.x = bounds.left + trackWidth / 2;
   obstacles = new ObstacleManager();
   score = 0;
   baseSpeed = 340;
