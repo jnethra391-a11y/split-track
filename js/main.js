@@ -9,6 +9,9 @@ const scoreEl = document.getElementById("score");
 const timerEl = document.getElementById("timer");
 const speedEl = document.getElementById("speed");
 const bestScoreEl = document.getElementById("best-score");
+const energyBarContainer = document.getElementById("energyBarContainer");
+const energyFillEl = document.getElementById("energyFill");
+const energyTextEl = document.getElementById("energyText");
 const finalScoreEl = document.getElementById("finalScore");
 const finalBestEl = document.getElementById("finalBest");
 const gameOverTitleEl = document.getElementById("gameOverTitle");
@@ -44,6 +47,7 @@ let state = "start"; // "start" | "playing" | "gameover"
 let currentLevel = 1;
 let score = 0;
 let timeLeft = 60;
+let energy = 100;
 let baseSpeed = 320;
 let lastTime = 0;
 
@@ -79,7 +83,13 @@ function startGame(level = 1) {
   if (currentLevel === 2) {
     baseSpeed = 400;
     timeLeft = 45;
+    energy = 100;
     timerEl.textContent = "45s";
+    energyBarContainer.style.display = "flex";
+    energyFillEl.style.width = "100%";
+    energyTextEl.textContent = "100%";
+  } else {
+    energyBarContainer.style.display = "none";
   }
   state = "playing";
   startScreen.classList.remove("active");
@@ -145,6 +155,18 @@ function update(dt) {
     return;
   }
 
+  if (currentLevel === 2) {
+    // Reduce energy slowly (~1.4/sec) so 45s level finishes with ~37% energy to spare
+    energy = Math.max(0, energy - dt * 1.4);
+    const pct = Math.round(energy);
+    energyFillEl.style.width = `${pct}%`;
+    energyTextEl.textContent = `${pct}%`;
+    if (energy <= 0) {
+      triggerGameOver("You ran out of energy!");
+      return;
+    }
+  }
+
   baseSpeed = Math.min(760, baseSpeed + dt * 8);
 
   let currentSpeed = baseSpeed;
@@ -197,9 +219,11 @@ function update(dt) {
         obstacles.items.splice(i, 1);
       } else if (item.type === "boost") {
         player.activateBoost(1.6);
+        if (currentLevel === 2) energy = Math.min(100, energy + 12);
         obstacles.items.splice(i, 1);
       } else if (item.type === "coin") {
         score += 50;
+        if (currentLevel === 2) energy = Math.min(100, energy + 8);
         obstacles.items.splice(i, 1);
       }
     }
