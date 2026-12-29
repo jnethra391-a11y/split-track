@@ -217,6 +217,12 @@ function update(dt) {
         track.triggerSwitch(3.5);
         score += 25;
         obstacles.items.splice(i, 1);
+      } else if (item.type === "energy") {
+        if (currentLevel === 2) {
+          energy = Math.min(100, energy + 20);
+        }
+        score += 30;
+        obstacles.items.splice(i, 1);
       } else if (item.type === "boost") {
         player.activateBoost(1.6);
         if (currentLevel === 2) energy = Math.min(100, energy + 12);

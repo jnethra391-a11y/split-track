@@ -51,13 +51,21 @@ export class ObstacleManager {
       });
     } else if (roll < 0.28) {
       this.items.push({
+        type: "energy",
+        x,
+        y: -36,
+        width: 32,
+        height: 32,
+      });
+    } else if (roll < 0.40) {
+      this.items.push({
         type: "boost",
         x,
         y: -40,
         width: 36,
         height: 44,
       });
-    } else if (roll < 0.42) {
+    } else if (roll < 0.52) {
       this.items.push({
         type: "coin",
         x,
@@ -110,6 +118,20 @@ export class ObstacleManager {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("⇄", 0, 0);
+      } else if (item.type === "energy") {
+        ctx.fillStyle = "rgba(56, 239, 125, 0.25)";
+        ctx.beginPath();
+        ctx.arc(0, 0, item.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#38ef7d";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#38ef7d";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("+E", 0, 1);
       } else if (item.type === "boost") {
         ctx.fillStyle = "rgba(0, 229, 255, 0.28)";
         ctx.fillRect(-item.width / 2, -item.height / 2, item.width, item.height);
