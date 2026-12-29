@@ -9,6 +9,7 @@ export class Player {
     this.vx = 0;
     this.tilt = 0;
     this.boostTimer = 0;
+    this.animTime = 0;
   }
 
   switchTrack(trackIndex) {
@@ -32,8 +33,12 @@ export class Player {
     this.x += (targetX - this.x) * Math.min(1, dt * 12);
     this.vx = (this.x - prevX) / Math.max(dt, 0.001);
 
-    // Subtle smooth forward/back shift when accelerating or braking
-    const targetY = input.up ? this.baseY - 18 : input.down ? this.baseY + 14 : this.baseY;
+    this.animTime += dt;
+
+    // Subtle smooth forward/back shift synchronized with automatic forward motion
+    const enginePulse = Math.sin(this.animTime * 10) * 1.2;
+    const speedShift = input.up ? -18 : input.down ? 14 : -4;
+    const targetY = this.baseY + speedShift + enginePulse;
     this.y += (targetY - this.y) * Math.min(1, dt * 8);
 
     // Smooth visual tilt proportional to lateral speed

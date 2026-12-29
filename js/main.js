@@ -97,9 +97,10 @@ function update(dt) {
 
   let currentSpeed = baseSpeed;
   if (input.up) currentSpeed += 120;
-  if (input.down) currentSpeed = Math.max(200, currentSpeed - 120);
+  if (input.down) currentSpeed = Math.max(220, currentSpeed - 120);
   if (player.boostTimer > 0) currentSpeed += 200;
 
+  // Keep camera, track scrolling, and obstacle movement synchronized to the same delta
   const bounds = track.getBounds();
   track.update(dt, currentSpeed);
   player.update(dt, input, bounds, track.getIslandWidthAt(player.y));
