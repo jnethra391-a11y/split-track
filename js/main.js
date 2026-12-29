@@ -16,8 +16,12 @@ const crashReasonEl = document.getElementById("crashReason");
 
 const startScreen = document.getElementById("startScreen");
 const gameOverScreen = document.getElementById("gameOverScreen");
+const levelCompleteScreen = document.getElementById("levelCompleteScreen");
+const completeScoreEl = document.getElementById("completeScore");
+const completeBestEl = document.getElementById("completeBest");
 const startBtn = document.getElementById("startBtn");
 const restartBtn = document.getElementById("restartBtn");
+const nextLevelBtn = document.getElementById("nextLevelBtn");
 
 const touchLeft = document.getElementById("touchLeft");
 const touchRight = document.getElementById("touchRight");
@@ -67,13 +71,30 @@ function initGame() {
   timerEl.textContent = "60s";
 }
 
-function startGame() {
+function startGame(level = 1) {
   initGame();
+  if (level > 1) {
+    baseSpeed = 420;
+  }
   state = "playing";
   startScreen.classList.remove("active");
   gameOverScreen.classList.remove("active");
+  levelCompleteScreen.classList.remove("active");
   lastTime = performance.now();
   requestAnimationFrame(loop);
+}
+
+function triggerLevelComplete() {
+  state = "gameover";
+  const final = Math.floor(score);
+  if (final > bestScore) {
+    bestScore = final;
+    localStorage.setItem("splitTrackBest", String(bestScore));
+    bestScoreEl.textContent = bestScore;
+  }
+  completeScoreEl.textContent = final;
+  completeBestEl.textContent = bestScore;
+  levelCompleteScreen.classList.add("active");
 }
 
 function triggerGameOver(reason = "Collision detected!", title = "CRASHED!") {
@@ -104,7 +125,7 @@ function update(dt) {
   timeLeft = Math.max(0, timeLeft - dt);
   timerEl.textContent = `${Math.ceil(timeLeft)}s`;
   if (timeLeft <= 0) {
-    triggerGameOver("Level 1 Complete!", "TIME'S UP!");
+    triggerLevelComplete();
     return;
   }
 
@@ -245,8 +266,9 @@ window.addEventListener("resize", () => {
   }
 });
 
-startBtn.addEventListener("click", startGame);
-restartBtn.addEventListener("click", startGame);
+startBtn.addEventListener("click", () => startGame(1));
+restartBtn.addEventListener("click", () => startGame(1));
+nextLevelBtn.addEventListener("click", () => startGame(2));
 
 // Initial render behind start screen
 initGame();
