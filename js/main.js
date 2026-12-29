@@ -377,6 +377,13 @@ function update(dt) {
         }
         score += 30;
         obstacles.items.splice(i, 1);
+      } else if (item.type === "health") {
+        if (health < 3) {
+          health += 1;
+          healthEl.textContent = "❤️".repeat(health) + "🖤".repeat(3 - health);
+        }
+        score += 30;
+        obstacles.items.splice(i, 1);
       } else if (item.type === "boost") {
         player.activateBoost(1.6);
         if (currentLevel === 2) energy = Math.min(100, energy + 12);

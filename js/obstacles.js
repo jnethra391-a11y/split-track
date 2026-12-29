@@ -57,7 +57,15 @@ class ObstacleManager {
         width: 32,
         height: 32,
       });
-    } else if (roll < 0.40) {
+    } else if (roll < 0.36) {
+      this.items.push({
+        type: "health",
+        x,
+        y: -36,
+        width: 32,
+        height: 32,
+      });
+    } else if (roll < 0.46) {
       this.items.push({
         type: "boost",
         x,
@@ -132,6 +140,20 @@ class ObstacleManager {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("+E", 0, 1);
+      } else if (item.type === "health") {
+        ctx.fillStyle = "rgba(255, 59, 92, 0.25)";
+        ctx.beginPath();
+        ctx.arc(0, 0, item.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ff3b5c";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ff3b5c";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("+H", 0, 1);
       } else if (item.type === "boost") {
         ctx.fillStyle = "rgba(0, 229, 255, 0.28)";
         ctx.fillRect(-item.width / 2, -item.height / 2, item.width, item.height);
