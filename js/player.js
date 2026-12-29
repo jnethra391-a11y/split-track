@@ -1,8 +1,8 @@
 export class Player {
   constructor(canvasWidth, canvasHeight) {
     this.width = 36;
-    this.height = 64;
-    this.x = canvasWidth / 2;
+    this.height = 66;
+    this.x = canvasWidth * 0.3;
     this.y = canvasHeight - 95;
     this.vx = 0;
     this.maxSpeedX = 360;
@@ -60,37 +60,57 @@ export class Player {
     ctx.translate(this.x, this.y);
     ctx.rotate(this.tilt);
 
+    // Drop shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+    ctx.beginPath();
+    ctx.roundRect(-this.width / 2 + 3, -this.height / 2 + 5, this.width, this.height, 9);
+    ctx.fill();
+
     // Boost flame
     if (this.boostTimer > 0) {
       ctx.fillStyle = "#ff9f1c";
       ctx.beginPath();
-      ctx.moveTo(-8, this.height / 2 - 2);
-      ctx.lineTo(0, this.height / 2 + 16 + Math.random() * 8);
-      ctx.lineTo(8, this.height / 2 - 2);
+      ctx.moveTo(-9, this.height / 2 - 2);
+      ctx.lineTo(0, this.height / 2 + 18 + Math.random() * 8);
+      ctx.lineTo(9, this.height / 2 - 2);
       ctx.closePath();
       ctx.fill();
     }
 
-    // Car body
-    ctx.fillStyle = "#00e5ff";
-    ctx.beginPath();
-    ctx.roundRect(-this.width / 2, -this.height / 2, this.width, this.height, 8);
-    ctx.fill();
+    // Wheels
+    ctx.fillStyle = "#11161d";
+    ctx.fillRect(-this.width / 2 - 3, -this.height / 2 + 10, 4, 13);
+    ctx.fillRect(this.width / 2 - 1, -this.height / 2 + 10, 4, 13);
+    ctx.fillRect(-this.width / 2 - 3, this.height / 2 - 23, 4, 13);
+    ctx.fillRect(this.width / 2 - 1, this.height / 2 - 23, 4, 13);
 
-    // Windshield
-    ctx.fillStyle = "#0d1117";
+    // Car body
+    const bodyGrad = ctx.createLinearGradient(0, -this.height / 2, 0, this.height / 2);
+    bodyGrad.addColorStop(0, "#00f0ff");
+    bodyGrad.addColorStop(1, "#0096c7");
+    ctx.fillStyle = bodyGrad;
     ctx.beginPath();
-    ctx.roundRect(-this.width / 2 + 5, -this.height / 2 + 12, this.width - 10, 16, 4);
+    ctx.roundRect(-this.width / 2, -this.height / 2, this.width, this.height, 9);
     ctx.fill();
 
     // Racing stripe
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(-3, -this.height / 2 + 2, 6, this.height - 4);
 
+    // Cockpit / Windshield
+    ctx.fillStyle = "#0d1117";
+    ctx.beginPath();
+    ctx.roundRect(-this.width / 2 + 5, -this.height / 2 + 14, this.width - 10, 18, 4);
+    ctx.fill();
+
+    // Rear spoiler
+    ctx.fillStyle = "#023e8a";
+    ctx.fillRect(-this.width / 2 - 2, this.height / 2 - 9, this.width + 4, 6);
+
     // Headlights
     ctx.fillStyle = "#fff3b0";
-    ctx.fillRect(-this.width / 2 + 4, -this.height / 2 + 2, 6, 4);
-    ctx.fillRect(this.width / 2 - 10, -this.height / 2 + 2, 6, 4);
+    ctx.fillRect(-this.width / 2 + 4, -this.height / 2 + 2, 7, 4);
+    ctx.fillRect(this.width / 2 - 11, -this.height / 2 + 2, 7, 4);
 
     ctx.restore();
   }
