@@ -2,6 +2,7 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const scoreEl = document.getElementById("score");
+const healthEl = document.getElementById("health");
 const timerEl = document.getElementById("timer");
 const speedEl = document.getElementById("speed");
 const bestScoreEl = document.getElementById("best-score");
@@ -44,6 +45,8 @@ let obstacles;
 let state = "start"; // "start" | "playing" | "gameover"
 let currentLevel = 1;
 let score = 0;
+let health = 3;
+let invulnTimer = 0;
 let timeLeft = 60;
 let energy = 100;
 let baseSpeed = 320;
@@ -80,9 +83,12 @@ function initGame() {
   player.x = bounds.left + trackWidth / 2;
   obstacles = new ObstacleManager();
   score = 0;
+  health = 3;
+  invulnTimer = 0;
   timeLeft = 60;
   baseSpeed = 340;
   scoreEl.textContent = "0";
+  healthEl.textContent = "❤️❤️❤️";
   timerEl.textContent = "60s";
 }
 
@@ -212,6 +218,9 @@ function rectsOverlap(a, b) {
 }
 
 function update(dt) {
+  if (invulnTimer > 0) {
+    invulnTimer = Math.max(0, invulnTimer - dt);
+  }
   timeLeft = Math.max(0, timeLeft - dt);
   timerEl.textContent = `${Math.ceil(timeLeft)}s`;
   if (timeLeft <= 0) {
@@ -292,8 +301,16 @@ function update(dt) {
 
     if (rectsOverlap(playerBox, itemBox)) {
       if (item.type === "traffic") {
-        triggerGameOver("You crashed into an obstacle!");
-        return;
+        obstacles.items.splice(i, 1);
+        if (invulnTimer <= 0) {
+          health = Math.max(0, health - 1);
+          healthEl.textContent = "❤️".repeat(health) + "🖤".repeat(3 - health);
+          invulnTimer = 1.2;
+          if (health <= 0) {
+            triggerGameOver("You ran out of health!");
+            return;
+          }
+        }
       } else if (item.type === "switch") {
         track.triggerSwitch(3.5);
         score += 25;
