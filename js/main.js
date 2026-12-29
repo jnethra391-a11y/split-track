@@ -81,10 +81,10 @@ function startGame(level = 1) {
   initGame();
   track.setLevel(currentLevel);
   if (currentLevel === 2) {
-    baseSpeed = 400;
-    timeLeft = 45;
+    baseSpeed = 360;
+    timeLeft = 60;
     energy = 100;
-    timerEl.textContent = "45s";
+    timerEl.textContent = "60s";
     energyBarContainer.style.display = "flex";
     energyFillEl.style.width = "100%";
     energyTextEl.textContent = "100%";
@@ -156,8 +156,8 @@ function update(dt) {
   }
 
   if (currentLevel === 2) {
-    // Reduce energy slowly (~1.4/sec) so 45s level finishes with ~37% energy to spare
-    energy = Math.max(0, energy - dt * 1.4);
+    // Reduce energy very slowly (~0.9/sec) so players have plenty of energy
+    energy = Math.max(0, energy - dt * 0.9);
     const pct = Math.round(energy);
     energyFillEl.style.width = `${pct}%`;
     energyTextEl.textContent = `${pct}%`;
@@ -219,7 +219,7 @@ function update(dt) {
         obstacles.items.splice(i, 1);
       } else if (item.type === "energy") {
         if (currentLevel === 2) {
-          energy = Math.min(100, energy + 20);
+          energy = Math.min(100, energy + 25);
         }
         score += 30;
         obstacles.items.splice(i, 1);

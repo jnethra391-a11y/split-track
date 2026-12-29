@@ -20,7 +20,7 @@ export class ObstacleManager {
 
     for (let i = this.items.length - 1; i >= 0; i--) {
       const item = this.items[i];
-      const itemSpeed = item.type === "traffic" ? speed * 0.72 : speed;
+      const itemSpeed = item.type === "traffic" ? speed * 0.58 : speed;
       item.y += itemSpeed * dt;
 
       if (item.y - item.height / 2 > canvasHeight + 40) {
