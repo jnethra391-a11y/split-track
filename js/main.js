@@ -10,6 +10,7 @@ const speedEl = document.getElementById("speed");
 const bestScoreEl = document.getElementById("best-score");
 const finalScoreEl = document.getElementById("finalScore");
 const finalBestEl = document.getElementById("finalBest");
+const crashReasonEl = document.getElementById("crashReason");
 
 const startScreen = document.getElementById("startScreen");
 const gameOverScreen = document.getElementById("gameOverScreen");
@@ -70,7 +71,7 @@ function startGame() {
   requestAnimationFrame(loop);
 }
 
-function triggerGameOver() {
+function triggerGameOver(reason = "Collision detected!") {
   state = "gameover";
   const final = Math.floor(score);
   if (final > bestScore) {
@@ -78,6 +79,7 @@ function triggerGameOver() {
     localStorage.setItem("splitTrackBest", String(bestScore));
     bestScoreEl.textContent = bestScore;
   }
+  crashReasonEl.textContent = reason;
   finalScoreEl.textContent = final;
   finalBestEl.textContent = bestScore;
   gameOverScreen.classList.add("active");
@@ -112,10 +114,16 @@ function update(dt) {
 
   const playerBox = player.getHitbox();
 
+  // Check outer road boundary collision
+  if (playerBox.x < bounds.left || playerBox.x + playerBox.width > bounds.right) {
+    triggerGameOver("You hit the road boundary!");
+    return;
+  }
+
   // Check split-track median collision
   const medianRect = track.getMedianRect(player.y);
   if (medianRect && rectsOverlap(playerBox, medianRect)) {
-    triggerGameOver();
+    triggerGameOver("You hit the center barrier!");
     return;
   }
 
@@ -131,7 +139,7 @@ function update(dt) {
 
     if (rectsOverlap(playerBox, itemBox)) {
       if (item.type === "traffic") {
-        triggerGameOver();
+        triggerGameOver("You crashed into an obstacle!");
         return;
       } else if (item.type === "boost") {
         player.activateBoost(1.6);
