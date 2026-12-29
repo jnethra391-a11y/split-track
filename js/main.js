@@ -49,6 +49,18 @@ const input = {
 let bestScore = Number(localStorage.getItem("splitTrackBest") || 0);
 bestScoreEl.textContent = bestScore;
 
+let level2Unlocked = localStorage.getItem("splitTrackLevel2Unlocked") === "true";
+function updateLevel2LockUI() {
+  if (level2Unlocked) {
+    selectLevel2Btn.disabled = false;
+    selectLevel2Btn.textContent = "LEVEL 2";
+  } else {
+    selectLevel2Btn.disabled = true;
+    selectLevel2Btn.textContent = "🔒 LEVEL 2";
+  }
+}
+updateLevel2LockUI();
+
 let track;
 let player;
 let obstacles;
@@ -218,6 +230,9 @@ function triggerLevelComplete() {
     lastTime = performance.now();
     requestAnimationFrame(celebrationLoop);
   } else {
+    level2Unlocked = true;
+    localStorage.setItem("splitTrackLevel2Unlocked", "true");
+    updateLevel2LockUI();
     titleEl.textContent = "LEVEL 1 COMPLETE!";
     subtitleEl.textContent = "Awesome driving! You mastered the Split Track.";
     nextLevelBtn.textContent = "NEXT LEVEL";

@@ -116,6 +116,12 @@ body {
   border-color: var(--accent);
 }
 
+.btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: #30363d;
+}
+
 .energy-bar-container {
   width: 100%;
   display: flex;
