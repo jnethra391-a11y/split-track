@@ -2,23 +2,25 @@ export class ObstacleManager {
   constructor() {
     this.items = [];
     this.spawnTimer = 0;
+    this.lastTrack = 0;
   }
 
   reset() {
     this.items = [];
     this.spawnTimer = 0.6;
+    this.lastTrack = 0;
   }
 
   update(dt, speed, trackBounds, islandWidth, canvasHeight) {
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
       this.spawn(trackBounds, islandWidth);
-      this.spawnTimer = Math.max(0.42, 1.15 - speed / 1200);
+      this.spawnTimer = Math.max(0.55, 1.25 - speed / 1200);
     }
 
     for (let i = this.items.length - 1; i >= 0; i--) {
       const item = this.items[i];
-      const itemSpeed = item.type === "traffic" ? speed * 0.62 : speed;
+      const itemSpeed = item.type === "traffic" ? speed * 0.72 : speed;
       item.y += itemSpeed * dt;
 
       if (item.y - item.height / 2 > canvasHeight + 40) {
@@ -28,44 +30,41 @@ export class ObstacleManager {
   }
 
   spawn(trackBounds, islandWidth) {
-    const roadWidth = trackBounds.right - trackBounds.left;
-    const laneCount = 4;
-    const laneWidth = roadWidth / laneCount;
-    const lane = Math.floor(Math.random() * laneCount);
-    let x = trackBounds.left + laneWidth * (lane + 0.5);
+    const totalRoadWidth = trackBounds.right - trackBounds.left;
+    const trackW = (totalRoadWidth - islandWidth) / 2;
+    const leftTrackX = trackBounds.left + trackW / 2;
+    const rightTrackX = trackBounds.center + islandWidth / 2 + trackW / 2;
 
-    // Avoid spawning inside the split-track median
-    if (islandWidth > 10 && Math.abs(x - trackBounds.center) < islandWidth / 2 + 22) {
-      x = x < trackBounds.center
-        ? trackBounds.center - islandWidth / 2 - 26
-        : trackBounds.center + islandWidth / 2 + 26;
-    }
+    // Pick left (0) or right (1) track, alternating often so player can always dodge
+    const trackIndex = Math.random() < 0.7 ? 1 - this.lastTrack : this.lastTrack;
+    this.lastTrack = trackIndex;
+    const x = trackIndex === 0 ? leftTrackX : rightTrackX;
 
     const roll = Math.random();
-    if (roll < 0.18) {
+    if (roll < 0.16) {
       this.items.push({
         type: "boost",
         x,
         y: -40,
-        width: 34,
+        width: 36,
         height: 44,
       });
-    } else if (roll < 0.35) {
+    } else if (roll < 0.32) {
       this.items.push({
         type: "coin",
         x,
         y: -30,
-        width: 24,
-        height: 24,
+        width: 26,
+        height: 26,
       });
     } else {
-      const colors = ["#ff3b5c", "#ff9f1c", "#a855f7", "#38bdf8"];
+      const colors = ["#ff3b5c", "#ff7b00", "#ffbe0b"];
       this.items.push({
         type: "traffic",
         x,
         y: -50,
-        width: 34,
-        height: 60,
+        width: 42,
+        height: 52,
         color: colors[Math.floor(Math.random() * colors.length)],
       });
     }
@@ -77,15 +76,20 @@ export class ObstacleManager {
       ctx.translate(item.x, item.y);
 
       if (item.type === "traffic") {
+        // High-visibility roadblock/obstacle with white outline and warning stripe
         ctx.fillStyle = item.color;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.roundRect(-item.width / 2, -item.height / 2, item.width, item.height, 7);
+        ctx.roundRect(-item.width / 2, -item.height / 2, item.width, item.height, 8);
         ctx.fill();
+        ctx.stroke();
 
-        ctx.fillStyle = "#0d1117";
-        ctx.fillRect(-item.width / 2 + 5, -item.height / 2 + 10, item.width - 10, 14);
+        // Warning stripe across the obstacle
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-item.width / 2 + 4, -5, item.width - 8, 10);
       } else if (item.type === "boost") {
-        ctx.fillStyle = "rgba(0, 229, 255, 0.25)";
+        ctx.fillStyle = "rgba(0, 229, 255, 0.28)";
         ctx.fillRect(-item.width / 2, -item.height / 2, item.width, item.height);
         ctx.strokeStyle = "#00e5ff";
         ctx.lineWidth = 2;
@@ -101,7 +105,7 @@ export class ObstacleManager {
         ctx.beginPath();
         ctx.arc(0, 0, item.width / 2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#f4a261";
+        ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 2;
         ctx.stroke();
       }
