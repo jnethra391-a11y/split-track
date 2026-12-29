@@ -41,7 +41,15 @@ export class ObstacleManager {
     const x = trackIndex === 0 ? leftTrackX : rightTrackX;
 
     const roll = Math.random();
-    if (roll < 0.16) {
+    if (roll < 0.14) {
+      this.items.push({
+        type: "switch",
+        x,
+        y: -40,
+        width: 40,
+        height: 44,
+      });
+    } else if (roll < 0.28) {
       this.items.push({
         type: "boost",
         x,
@@ -49,7 +57,7 @@ export class ObstacleManager {
         width: 36,
         height: 44,
       });
-    } else if (roll < 0.32) {
+    } else if (roll < 0.42) {
       this.items.push({
         type: "coin",
         x,
@@ -88,6 +96,20 @@ export class ObstacleManager {
         // Warning stripe across the obstacle
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(-item.width / 2 + 4, -5, item.width - 8, 10);
+      } else if (item.type === "switch") {
+        ctx.fillStyle = "rgba(56, 239, 125, 0.28)";
+        ctx.beginPath();
+        ctx.roundRect(-item.width / 2, -item.height / 2, item.width, item.height, 8);
+        ctx.fill();
+        ctx.strokeStyle = "#38ef7d";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#38ef7d";
+        ctx.font = "bold 20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("⇄", 0, 0);
       } else if (item.type === "boost") {
         ctx.fillStyle = "rgba(0, 229, 255, 0.28)";
         ctx.fillRect(-item.width / 2, -item.height / 2, item.width, item.height);

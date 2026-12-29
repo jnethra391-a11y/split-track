@@ -191,6 +191,10 @@ function update(dt) {
       if (item.type === "traffic") {
         triggerGameOver("You crashed into an obstacle!");
         return;
+      } else if (item.type === "switch") {
+        track.triggerSwitch(3.5);
+        score += 25;
+        obstacles.items.splice(i, 1);
       } else if (item.type === "boost") {
         player.activateBoost(1.6);
         obstacles.items.splice(i, 1);
@@ -207,6 +211,29 @@ function draw() {
   track.draw(ctx);
   obstacles.draw(ctx);
   player.draw(ctx);
+
+  // Clear visual indicator when an environmental switch is active
+  if (track.switchTimer > 0) {
+    ctx.save();
+    const bannerW = 220;
+    const bannerH = 30;
+    const bx = canvas.width / 2 - bannerW / 2;
+    const by = 14;
+    ctx.fillStyle = "rgba(13, 17, 23, 0.82)";
+    ctx.strokeStyle = "#38ef7d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bannerW, bannerH, 15);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#38ef7d";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`⇄ TRACK SWITCH ACTIVE (${track.switchTimer.toFixed(1)}s)`, canvas.width / 2, by + bannerH / 2);
+    ctx.restore();
+  }
 }
 
 function loop(now) {

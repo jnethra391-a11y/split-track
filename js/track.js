@@ -8,7 +8,14 @@ export class Track {
     this.maxIslandWidth = 0;
     this.islandWidth = 0;
     this.cycleLength = 2200; // Total distance for one merge -> split -> merge cycle
+    this.switchTimer = 0;
     this.updateDimensions();
+  }
+
+  triggerSwitch(duration = 3.5) {
+    this.switchTimer = duration;
+    // Advance distance by half a cycle to immediately trigger a track split/merge change
+    this.distance += this.cycleLength * 0.45;
   }
 
   setLevel(level) {
@@ -62,6 +69,9 @@ export class Track {
   update(dt, speed) {
     this.scrollY = (this.scrollY + speed * dt) % 64;
     this.distance += speed * dt;
+    if (this.switchTimer > 0) {
+      this.switchTimer = Math.max(0, this.switchTimer - dt);
+    }
     this.islandWidth = this.getIslandWidthAt(0);
   }
 
