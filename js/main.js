@@ -6,10 +6,12 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const scoreEl = document.getElementById("score");
+const timerEl = document.getElementById("timer");
 const speedEl = document.getElementById("speed");
 const bestScoreEl = document.getElementById("best-score");
 const finalScoreEl = document.getElementById("finalScore");
 const finalBestEl = document.getElementById("finalBest");
+const gameOverTitleEl = document.getElementById("gameOverTitle");
 const crashReasonEl = document.getElementById("crashReason");
 
 const startScreen = document.getElementById("startScreen");
@@ -36,6 +38,7 @@ let player;
 let obstacles;
 let state = "start"; // "start" | "playing" | "gameover"
 let score = 0;
+let timeLeft = 60;
 let baseSpeed = 320;
 let lastTime = 0;
 
@@ -58,8 +61,10 @@ function initGame() {
   player.x = bounds.left + trackWidth / 2;
   obstacles = new ObstacleManager();
   score = 0;
+  timeLeft = 60;
   baseSpeed = 340;
   scoreEl.textContent = "0";
+  timerEl.textContent = "60s";
 }
 
 function startGame() {
@@ -71,7 +76,7 @@ function startGame() {
   requestAnimationFrame(loop);
 }
 
-function triggerGameOver(reason = "Collision detected!") {
+function triggerGameOver(reason = "Collision detected!", title = "CRASHED!") {
   state = "gameover";
   const final = Math.floor(score);
   if (final > bestScore) {
@@ -79,6 +84,7 @@ function triggerGameOver(reason = "Collision detected!") {
     localStorage.setItem("splitTrackBest", String(bestScore));
     bestScoreEl.textContent = bestScore;
   }
+  gameOverTitleEl.textContent = title;
   crashReasonEl.textContent = reason;
   finalScoreEl.textContent = final;
   finalBestEl.textContent = bestScore;
@@ -95,6 +101,13 @@ function rectsOverlap(a, b) {
 }
 
 function update(dt) {
+  timeLeft = Math.max(0, timeLeft - dt);
+  timerEl.textContent = `${Math.ceil(timeLeft)}s`;
+  if (timeLeft <= 0) {
+    triggerGameOver("Level 1 Complete!", "TIME'S UP!");
+    return;
+  }
+
   baseSpeed = Math.min(760, baseSpeed + dt * 8);
 
   let currentSpeed = baseSpeed;
