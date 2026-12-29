@@ -4,10 +4,15 @@ export class Track {
     this.height = canvasHeight;
     this.scrollY = 0;
     this.distance = 0;
+    this.level = 1;
     this.maxIslandWidth = 0;
     this.islandWidth = 0;
     this.cycleLength = 2200; // Total distance for one merge -> split -> merge cycle
     this.updateDimensions();
+  }
+
+  setLevel(level) {
+    this.level = level;
   }
 
   resize(canvasWidth, canvasHeight) {
@@ -75,27 +80,34 @@ export class Track {
     const bounds = this.getBounds();
     const totalRoadWidth = bounds.right - bounds.left;
 
-    // Simple gradient background (night/dusk turf)
+    // Simple gradient background (Level 1: night/dusk turf, Level 2: neon sunset)
     const bgGrad = ctx.createLinearGradient(0, 0, 0, this.height);
-    bgGrad.addColorStop(0, "#0f1722");
-    bgGrad.addColorStop(1, "#162432");
+    if (this.level === 2) {
+      bgGrad.addColorStop(0, "#1e1035");
+      bgGrad.addColorStop(1, "#331847");
+    } else {
+      bgGrad.addColorStop(0, "#0f1722");
+      bgGrad.addColorStop(1, "#162432");
+    }
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, this.width, this.height);
 
     // Subtle scrolling roadside markers
-    ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
+    ctx.fillStyle = this.level === 2 ? "rgba(255, 110, 199, 0.14)" : "rgba(255, 255, 255, 0.07)";
     for (let y = (this.scrollY % 64) - 64; y < this.height; y += 64) {
       ctx.fillRect(8, y + 16, 8, 22);
       ctx.fillRect(this.width - 16, y + 16, 8, 22);
     }
 
     // Base continuous asphalt across the entire road so there are never any gaps
-    ctx.fillStyle = "#232b36";
+    ctx.fillStyle = this.level === 2 ? "#241d30" : "#232b36";
     ctx.fillRect(bounds.left, 0, totalRoadWidth, this.height);
 
-    // Outer road boundaries (alternating red/white racing curbs)
-    this.drawCurb(ctx, bounds.left - 8, 8);
-    this.drawCurb(ctx, bounds.right, 8);
+    // Outer road boundaries (alternating racing curbs)
+    const curbA = this.level === 2 ? "#ff4d8d" : "#e63946";
+    const curbB = this.level === 2 ? "#ffd166" : "#f1faee";
+    this.drawCurb(ctx, bounds.left - 8, 8, curbA, curbB);
+    this.drawCurb(ctx, bounds.right, 8, curbA, curbB);
 
     // Draw smooth splitting/merging center median and track lane lines slice-by-slice
     const step = 6;

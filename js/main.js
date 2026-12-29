@@ -41,6 +41,7 @@ let track;
 let player;
 let obstacles;
 let state = "start"; // "start" | "playing" | "gameover"
+let currentLevel = 1;
 let score = 0;
 let timeLeft = 60;
 let baseSpeed = 320;
@@ -72,9 +73,13 @@ function initGame() {
 }
 
 function startGame(level = 1) {
+  currentLevel = level;
   initGame();
-  if (level > 1) {
-    baseSpeed = 420;
+  track.setLevel(currentLevel);
+  if (currentLevel === 2) {
+    baseSpeed = 400;
+    timeLeft = 45;
+    timerEl.textContent = "45s";
   }
   state = "playing";
   startScreen.classList.remove("active");
@@ -91,6 +96,17 @@ function triggerLevelComplete() {
     bestScore = final;
     localStorage.setItem("splitTrackBest", String(bestScore));
     bestScoreEl.textContent = bestScore;
+  }
+  const titleEl = levelCompleteScreen.querySelector("h1");
+  const subtitleEl = levelCompleteScreen.querySelector(".subtitle");
+  if (currentLevel === 2) {
+    titleEl.textContent = "LEVEL 2 COMPLETE!";
+    subtitleEl.textContent = "You conquered the Neon Sunset Split Track!";
+    nextLevelBtn.textContent = "PLAY AGAIN";
+  } else {
+    titleEl.textContent = "LEVEL 1 COMPLETE!";
+    subtitleEl.textContent = "Awesome driving! You mastered the Split Track.";
+    nextLevelBtn.textContent = "NEXT LEVEL";
   }
   completeScoreEl.textContent = final;
   completeBestEl.textContent = bestScore;
@@ -267,8 +283,8 @@ window.addEventListener("resize", () => {
 });
 
 startBtn.addEventListener("click", () => startGame(1));
-restartBtn.addEventListener("click", () => startGame(1));
-nextLevelBtn.addEventListener("click", () => startGame(2));
+restartBtn.addEventListener("click", () => startGame(currentLevel));
+nextLevelBtn.addEventListener("click", () => startGame(currentLevel === 1 ? 2 : 1));
 
 // Initial render behind start screen
 initGame();
