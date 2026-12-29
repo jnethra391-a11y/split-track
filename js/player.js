@@ -10,6 +10,11 @@ class Player {
     this.tilt = 0;
     this.boostTimer = 0;
     this.animTime = 0;
+    this.level = 1;
+  }
+
+  setLevel(level) {
+    this.level = level;
   }
 
   switchTrack(trackIndex) {
@@ -101,8 +106,13 @@ class Player {
 
     // Car body with high-contrast outline for clear visibility on both tracks
     const bodyGrad = ctx.createLinearGradient(0, -this.height / 2, 0, this.height / 2);
-    bodyGrad.addColorStop(0, "#00f5ff");
-    bodyGrad.addColorStop(1, "#0096c7");
+    if (this.level === 2) {
+      bodyGrad.addColorStop(0, "#ff4d8d");
+      bodyGrad.addColorStop(1, "#ff9f1c");
+    } else {
+      bodyGrad.addColorStop(0, "#00f5ff");
+      bodyGrad.addColorStop(1, "#0096c7");
+    }
     ctx.fillStyle = bodyGrad;
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;

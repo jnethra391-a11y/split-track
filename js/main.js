@@ -122,6 +122,7 @@ function startGame(level = 1) {
   currentLevel = level;
   initGame();
   track.setLevel(currentLevel);
+  player.setLevel(currentLevel);
   if (currentLevel === 2) {
     baseSpeed = 360;
     timeLeft = 60;
