@@ -1,4 +1,4 @@
-export class Track {
+class Track {
   constructor(canvasWidth, canvasHeight) {
     this.width = canvasWidth;
     this.height = canvasHeight;

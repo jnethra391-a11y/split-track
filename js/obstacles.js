@@ -1,4 +1,4 @@
-export class ObstacleManager {
+class ObstacleManager {
   constructor() {
     this.items = [];
     this.spawnTimer = 0;

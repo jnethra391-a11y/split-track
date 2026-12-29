@@ -1,4 +1,4 @@
-export class Player {
+class Player {
   constructor(canvasWidth, canvasHeight) {
     this.width = 38;
     this.height = 68;
