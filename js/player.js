@@ -22,16 +22,24 @@ class Player {
     this.y = this.baseY;
   }
 
-  update(dt, input, trackBounds, islandWidth = 0) {
-    const totalRoadWidth = trackBounds.right - trackBounds.left;
-    const trackW = (totalRoadWidth - islandWidth) / 2;
-    const leftTrackX = trackBounds.left + trackW / 2;
-    const rightTrackX = trackBounds.center + islandWidth / 2 + trackW / 2;
+  update(dt, input, trackBounds) {
+    let steer = 0;
+    if (input.left) steer -= 1;
+    if (input.right) steer += 1;
 
-    const targetX = this.targetTrack === 0 ? leftTrackX : rightTrackX;
-    const prevX = this.x;
-    this.x += (targetX - this.x) * Math.min(1, dt * 12);
-    this.vx = (this.x - prevX) / Math.max(dt, 0.001);
+    const targetVx = steer * 360;
+    this.vx += (targetVx - this.vx) * Math.min(1, dt * 14);
+    this.x += this.vx * dt;
+
+    // Clamp to outer road edges so the car stays inside the track
+    const halfW = this.width / 2;
+    if (this.x - halfW < trackBounds.left) {
+      this.x = trackBounds.left + halfW;
+      this.vx = 0;
+    } else if (this.x + halfW > trackBounds.right) {
+      this.x = trackBounds.right - halfW;
+      this.vx = 0;
+    }
 
     this.animTime += dt;
 

@@ -462,17 +462,15 @@ function loop(now) {
 
 // Keyboard controls
 window.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
-    if (player) player.switchTrack(0);
-  }
-  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
-    if (player) player.switchTrack(1);
-  }
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") input.left = true;
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") input.right = true;
   if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") input.up = true;
   if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") input.down = true;
 });
 
 window.addEventListener("keyup", (e) => {
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") input.left = false;
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") input.right = false;
   if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") input.up = false;
   if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") input.down = false;
 });
@@ -495,22 +493,8 @@ function bindHold(btn, key) {
   btn.addEventListener("mouseleave", end);
 }
 
-touchLeft.addEventListener("touchstart", (e) => {
-  e.preventDefault();
-  if (player) player.switchTrack(0);
-}, { passive: false });
-touchLeft.addEventListener("mousedown", () => {
-  if (player) player.switchTrack(0);
-});
-
-touchRight.addEventListener("touchstart", (e) => {
-  e.preventDefault();
-  if (player) player.switchTrack(1);
-}, { passive: false });
-touchRight.addEventListener("mousedown", () => {
-  if (player) player.switchTrack(1);
-});
-
+bindHold(touchLeft, "left");
+bindHold(touchRight, "right");
 bindHold(touchBoost, "up");
 
 window.addEventListener("resize", () => {
