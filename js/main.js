@@ -393,7 +393,9 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   track.draw(ctx);
   obstacles.draw(ctx);
-  player.draw(ctx);
+  if (invulnTimer <= 0 || Math.floor(invulnTimer * 12) % 2 === 0) {
+    player.draw(ctx);
+  }
 
   // Clear visual indicator when an environmental switch is active
   if (track.switchTimer > 0) {
