@@ -51,6 +51,17 @@ let energy = 100;
 let baseSpeed = 320;
 let lastTime = 0;
 
+let activeHint = "";
+let hintTimer = 0;
+let shownHints = new Set();
+
+function showHint(id, text, duration = 4) {
+  if (shownHints.has(id) || hintTimer > 0) return;
+  shownHints.add(id);
+  activeHint = text;
+  hintTimer = duration;
+}
+
 function resizeCanvas() {
   const container = canvas.parentElement;
   const rect = container.getBoundingClientRect();
@@ -88,8 +99,14 @@ function startGame(level = 1) {
     energyBarContainer.style.display = "flex";
     energyFillEl.style.width = "100%";
     energyTextEl.textContent = "100%";
+    shownHints.clear();
+    activeHint = "";
+    hintTimer = 0;
+    showHint("switch_tracks", "Tip: Press ← / → (or A / D) to switch tracks smoothly!");
   } else {
     energyBarContainer.style.display = "none";
+    activeHint = "";
+    hintTimer = 0;
   }
   state = "playing";
   startScreen.classList.remove("active");
@@ -156,6 +173,23 @@ function update(dt) {
   }
 
   if (currentLevel === 2) {
+    if (hintTimer > 0) {
+      hintTimer = Math.max(0, hintTimer - dt);
+    } else {
+      activeHint = "";
+    }
+
+    // Contextual Level 2 hints
+    if (energy < 80 || obstacles.items.some((i) => i.type === "energy")) {
+      showHint("energy_recovery", "Tip: Collect green +E pickups to restore your Energy!");
+    } else if (obstacles.items.some((i) => i.type === "switch")) {
+      showHint("env_switch", "Tip: Drive over green ⇄ pads to trigger a track switch!");
+    } else if (obstacles.items.some((i) => i.type === "traffic")) {
+      showHint("avoid_obstacles", "Tip: Switch to the open track to dodge upcoming obstacles!");
+    } else if (timeLeft <= 20 || energy < 50) {
+      showHint("finish_strong", "Tip: Keep dodging obstacles and watch your Energy to finish!");
+    }
+
     // Reduce energy very slowly (~0.9/sec) so players have plenty of energy
     energy = Math.max(0, energy - dt * 0.9);
     const pct = Math.round(energy);
@@ -262,6 +296,32 @@ function draw() {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(`⇄ TRACK SWITCH ACTIVE (${track.switchTimer.toFixed(1)}s)`, canvas.width / 2, by + bannerH / 2);
+    ctx.restore();
+  }
+
+  // Contextual Level 2 gameplay hint banner
+  if (currentLevel === 2 && hintTimer > 0 && activeHint) {
+    ctx.save();
+    const padX = 16;
+    ctx.font = "bold 12px sans-serif";
+    const textW = ctx.measureText(activeHint).width;
+    const boxW = Math.min(canvas.width - 24, textW + padX * 2);
+    const boxH = 30;
+    const bx = canvas.width / 2 - boxW / 2;
+    const by = canvas.height - 38;
+
+    ctx.fillStyle = "rgba(13, 17, 23, 0.85)";
+    ctx.strokeStyle = "#00e5ff";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, boxH, 15);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f0f6fc";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(activeHint, canvas.width / 2, by + boxH / 2, boxW - 16);
     ctx.restore();
   }
 }
